@@ -14,8 +14,9 @@ optimized for development with VS Code Dev Containers.
 
 Reproducibility matters as much as the pipeline logic itself. With one command,
 you can spin up an entire data stack on a laptop: warehouse, transformation
-layer and orchestration. It is independent of any cloud provider, and you can
-hand it to a teammate with identical results.
+layer and orchestration. The first launch takes a few more steps, listed under
+[Quick start](#quick-start). It is independent of any cloud provider, and you
+can hand it to a teammate with identical results.
 
 Secrets stay out of code entirely, in a gitignored `.env` file. Both dbt and
 Python scripts can use the same variables.
@@ -88,10 +89,10 @@ its own. You add the BigQuery connection by hand, after the webserver starts:
 .
 ├── .devcontainer/
 │   ├── Dockerfile              # PySpark/dbt container build
-│   ├── docker-compose.yml      # Defines all 5 services (dev, db, airflow, web, sched)
+│   ├── docker-compose.yml      # The 5 services in the table, plus the one-time airflow-init
 │   ├── devcontainer.json       # VS Code configuration
 │   ├── requirements.txt        # Python libraries for dev_env
-│   └── .env                    # Non-secret env vars/paths (gitignored template)
+│   └── .env                    # Template for env vars, paths and credentials (Quick start, step 1)
 ├── code/                       # Jupyter notebooks / Python scripts
 ├── data/
 │   └── postgres_data           # Persisted Docker Postgres data
