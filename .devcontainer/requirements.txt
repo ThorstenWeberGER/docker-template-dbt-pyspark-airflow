@@ -1,0 +1,8 @@
+# Python libraries for dev_env. Pinned so every machine builds the same stack.
+pyspark==4.3.0
+dbt-core==1.12.8
+dbt-postgres==1.11.0
+dbt-bigquery==1.12.5
+pandas==2.3.3
+psycopg2-binary==2.9.13
+ipykernel==7.4.0

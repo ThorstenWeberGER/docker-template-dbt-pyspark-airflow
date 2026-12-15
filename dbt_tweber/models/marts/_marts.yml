@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: fct_daily_revenue
+    description: Completed orders and revenue per day.
+    columns:
+      - name: order_date
+        data_tests: [unique, not_null]

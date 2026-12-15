@@ -34,7 +34,7 @@ Python scripts can use the same variables.
 | Component | Service name | Purpose | External port |
 | :--- | :--- | :--- | :--- |
 | **Spark** | `dev_env` | Spark and Python in one container; primary VS Code target | 4040 |
-| **dbt** | `dev_env` | Data build tool, with the PostgreSQL connector pre-installed | N/A |
+| **dbt** | `dev_env` | Data build tool, with the PostgreSQL and BigQuery adapters pre-installed | N/A |
 | **Postgres DB** | `postgres_db` | PostgreSQL database for source/staging data | 5433 |
 | **Airflow Webserver** | `airflow-webserver` | Airflow UI for managing DAGs | 8080 |
 | **Airflow Scheduler** | `airflow-scheduler` | Manages DAG scheduling and task execution | N/A |
@@ -50,10 +50,12 @@ Python scripts can use the same variables.
 
 ### 1. Configure
 
-Before launching, update two files with your own credentials and paths:
-
-* **`.devcontainer/.env`**: set `POSTGRES_CREDENTIALS` and the dbt settings
-* **`.gitignore`**: uncomment the relevant lines so `.env` is never committed
+1. Copy `.devcontainer/.env.example` to `.devcontainer/.env` and replace every
+   `change-me` value. `.gitignore` already keeps `.env` out of Git.
+2. On Linux, set `AIRFLOW_UID` in `.env` to the output of `id -u`, so Airflow can
+   write to the mounted folders. Docker Desktop on Mac and Windows needs no change.
+3. For BigQuery, save your service account key as `secrets/gcp-key.json`. The
+   `secrets/` folder is gitignored too.
 
 ### 2. Launch (first time)
 
@@ -64,9 +66,12 @@ docker compose -f .devcontainer/docker-compose.yml up airflow-init
 # Start the full stack
 docker compose -f .devcontainer/docker-compose.yml up -d
 
-# Install dbt packages (from the dbt project folder)
-dbt deps
+# Install dbt packages (dbt_utils) inside dev_env
+docker compose -f .devcontainer/docker-compose.yml exec dev_env dbt deps --project-dir dbt_tweber
 ```
+
+Airflow's UI is then at http://localhost:8080. Log in with `AIRFLOW_ADMIN_USER`
+and `AIRFLOW_ADMIN_PASSWORD` from `.env`.
 
 ### 3. Add the BigQuery connection in Airflow
 
@@ -75,13 +80,20 @@ its own. You add the BigQuery connection by hand, after the webserver starts:
 
 1. Open Admin → Connections and add a new connection with the ID `bigquery_default`.
 2. Set the connection type to Google Cloud.
-3. Point the service account key file path to its location inside the Airflow container.
+3. Set the key file path to `/opt/secrets/gcp-key.json`, where Airflow sees `secrets/gcp-key.json`.
 4. Set your GCP Project ID.
 
 ## Running dbt
 
-* **In development:** connect VS Code to the `dev_env` container and run `dbt debug` / `dbt run --target bigquery` in the integrated terminal
-* **Orchestrated:** use the `airflow-dbt-python` provider in DAGs under `./dags`
+* **In development:** open the folder in VS Code and choose "Reopen in Container".
+  In the terminal, run `cd dbt_tweber && dbt build`. It loads the example seed,
+  builds the models and runs the tests against PostgreSQL. Add `--target bigquery`
+  to run against BigQuery.
+* **Orchestrated:** the example DAG `dbt_pipeline` in `dags/` runs seed, run and
+  test with the `airflow-dbt-python` provider. It starts paused: unpause and
+  trigger it in the Airflow UI.
+* **Spark check:** run `python code/spark_smoke_test.py` in the `dev_env`
+  terminal. The Spark UI is at http://localhost:4040 while it runs.
 
 ## Directory structure
 
@@ -89,11 +101,15 @@ its own. You add the BigQuery connection by hand, after the webserver starts:
 .
 ├── .devcontainer/
 │   ├── Dockerfile              # PySpark/dbt container build
+│   ├── airflow.Dockerfile      # Airflow image plus dbt and airflow-dbt-python
 │   ├── docker-compose.yml      # The 5 services in the table, plus the one-time airflow-init
 │   ├── devcontainer.json       # VS Code configuration
 │   ├── requirements.txt        # Python libraries for dev_env
-│   └── .env                    # Template for env vars, paths and credentials (Quick start, step 1)
+│   └── .env.example            # Template for .env: credentials and settings (Quick start, step 1)
 ├── code/                       # Jupyter notebooks / Python scripts
+│   └── spark_smoke_test.py     # Checks that Spark runs
+├── dags/
+│   └── dbt_pipeline.py         # Example DAG: dbt seed, run, test
 ├── data/
 │   └── postgres_data           # Persisted Docker Postgres data
 ├── dbt_tweber/
@@ -105,6 +121,7 @@ its own. You add the BigQuery connection by hand, after the webserver starts:
 │   ├── tests                   # Custom model tests
 │   ├── dbt_project.yml
 │   ├── packages.yml
-│   └── profiles.yml
+│   └── profiles.yml            # dev (PostgreSQL) and bigquery targets, values from .env
+├── secrets/                    # gcp-key.json goes here; gitignored
 └── .gitignore
 ```
