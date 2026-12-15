@@ -1,5 +1,7 @@
 # Dockerized Data Analytics & Engineering Stack 🚀
 
+![Same stack on every laptop: Spark, dbt, PostgreSQL and Airflow in Docker](docs/hero-banner.png)
+
 > **For Recruiters:** A fully containerized data engineering stack (Spark, dbt, PostgreSQL, Airflow) — reproducible, cloud-independent, and ready to orchestrate real pipelines.
 
 This repository provides a complete, containerized environment for building and orchestrating data pipelines using **PySpark, dbt, PostgreSQL, and Apache Airflow**. It's a stable, secure playground for typical data analytics and data engineering tasks, configured entirely via Docker Compose and optimized for development with VS Code Dev Containers.
