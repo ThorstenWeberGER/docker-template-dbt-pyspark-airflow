@@ -1,0 +1,130 @@
+# The data stack: dev_env (Spark, Python, dbt), postgres_db, and Airflow
+# (webserver, scheduler, metadata DB), plus the one-time airflow-init.
+# Values in ${...} come from .devcontainer/.env (copy it from .env.example).
+name: data-stack
+
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: airflow.Dockerfile
+  image: data-stack-airflow:2.11.2
+  user: "${AIRFLOW_UID:-50000}:0"
+  env_file: .env
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${AIRFLOW_DB_USER}:${AIRFLOW_DB_PASSWORD}@airflow_db:5432/${AIRFLOW_DB_NAME}
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-}
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY}
+    # Airflow turns AIRFLOW_CONN_* variables into connections: this one is postgres_source.
+    AIRFLOW_CONN_POSTGRES_SOURCE: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_db:5432/${POSTGRES_DB}
+    # airflow-dbt-python reads the dbt project from disk through this connection.
+    AIRFLOW_CONN_FS_DEFAULT: '{"conn_type": "fs"}'
+    DBT_POSTGRES_HOST: postgres_db
+    DBT_POSTGRES_PORT: "5432"
+    GOOGLE_APPLICATION_CREDENTIALS: /opt/secrets/gcp-key.json
+  volumes:
+    - ../dags:/opt/airflow/dags
+    - ../dbt_tweber:/opt/airflow/dbt_tweber
+    - ../secrets:/opt/secrets:ro
+    - airflow_logs:/opt/airflow/logs
+  depends_on:
+    airflow_db:
+      condition: service_healthy
+
+services:
+  dev_env:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: data-stack-dev:latest
+    env_file: .env
+    environment:
+      DBT_PROFILES_DIR: /workspace/dbt_tweber
+      DBT_POSTGRES_HOST: postgres_db
+      DBT_POSTGRES_PORT: "5432"
+      GOOGLE_APPLICATION_CREDENTIALS: /opt/secrets/gcp-key.json
+    volumes:
+      - ..:/workspace:cached
+      - ../secrets:/opt/secrets:ro
+    ports:
+      - "4040:4040"   # Spark UI, while a Spark session runs
+    command: sleep infinity
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+
+  postgres_db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5433:5432"
+    volumes:
+      - ../data/postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  airflow_db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${AIRFLOW_DB_USER}
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      POSTGRES_DB: ${AIRFLOW_DB_NAME}
+    ports:
+      - "5434:5432"
+    volumes:
+      - airflow_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  # One-time setup: the official image's entrypoint creates Airflow's metadata
+  # tables and the admin user. Safe to run again: both steps skip existing items.
+  airflow-init:
+    <<: *airflow-common
+    command: version
+    environment:
+      <<: *airflow-common-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 15s
+      retries: 10
+    depends_on:
+      airflow_db:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    depends_on:
+      airflow_db:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  airflow_db_data:
+  airflow_logs:

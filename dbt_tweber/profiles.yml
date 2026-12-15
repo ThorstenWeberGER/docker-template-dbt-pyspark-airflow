@@ -1,0 +1,24 @@
+# Connection settings come from environment variables (.devcontainer/.env),
+# so no password sits in this file. Default target: dev (PostgreSQL).
+dbt_tweber:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_POSTGRES_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_POSTGRES_PORT', '5433') | as_number }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: "{{ env_var('DBT_SCHEMA', 'analytics') }}"
+      threads: 4
+
+    # dbt run --target bigquery. Needs the service account key at secrets/gcp-key.json.
+    bigquery:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS', '/opt/secrets/gcp-key.json') }}"
+      project: "{{ env_var('GCP_PROJECT_ID', 'your-gcp-project') }}"
+      dataset: "{{ env_var('BQ_DATASET', 'analytics') }}"
+      location: "{{ env_var('BQ_LOCATION', 'EU') }}"
+      threads: 4

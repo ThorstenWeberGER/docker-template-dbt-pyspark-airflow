@@ -1,0 +1,18 @@
+# Secrets: never commit these
+.devcontainer/.env
+secrets/*
+!secrets/.gitkeep
+
+# Database files written by the postgres_db container
+data/postgres_data/*
+!data/postgres_data/.gitkeep
+
+# dbt output and installed packages
+dbt_tweber/target/
+dbt_tweber/dbt_packages/
+dbt_tweber/logs/
+
+# Python and editor clutter
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
