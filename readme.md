@@ -1,27 +1,34 @@
-# Dockerized Data Analytics & Engineering Stack 🚀
+# Dockerized data analytics and engineering stack
 
-> **For Recruiters:** A fully containerized data engineering stack (Spark, dbt, PostgreSQL, Airflow) — reproducible, cloud-independent, and ready to orchestrate real pipelines.
+A complete, fully containerized environment for building and orchestrating data
+pipelines with **PySpark, dbt, PostgreSQL and Apache Airflow**. It is
+reproducible, cloud-independent, and ready for real pipelines.
 
-This repository provides a complete, containerized environment for building and orchestrating data pipelines using **PySpark, dbt, PostgreSQL, and Apache Airflow**. It's a stable, secure playground for typical data analytics and data engineering tasks, configured entirely via Docker Compose and optimized for development with VS Code Dev Containers.
+The stack is a stable, secure playground for typical data analytics and data
+engineering tasks. Docker Compose configures all of it, and the setup is
+optimized for development with VS Code Dev Containers.
 
-**Key components:** Spark · Python · dbt · PostgreSQL · Airflow
-**Requirements:** Docker Desktop, VS Code (with the Dev Containers extension)
+## Why this project
 
-## Why This Project
+Reproducibility matters as much as the pipeline logic itself. With one command,
+you can spin up an entire data stack on a laptop: warehouse, transformation
+layer and orchestration. It is independent of any cloud provider, and you can
+hand it to a teammate with identical results.
 
-Reproducibility matters as much as the pipeline logic itself. This setup lets you spin up an entire data stack — warehouse, transformation layer, and orchestration — on a laptop with one command, independent of any cloud provider, and hand it to a teammate with identical results. Secrets are kept out of code entirely via a gitignored `.env` file, with the same variables available to both dbt and Python scripts.
+Secrets stay out of code entirely, in a gitignored `.env` file. Both dbt and
+Python scripts can use the same variables.
 
-## Skills Demonstrated
+## Skills demonstrated
 
 * Containerizing a multi-service data stack with Docker Compose (5 services: dev environment, Postgres, Airflow webserver/scheduler/DB)
 * Configuring dbt against both PostgreSQL and BigQuery targets
 * Setting up Airflow connections and DAG-based orchestration for dbt runs
-* Secure secrets management (`.env`, gitignored) separate from application code
-* Dev Container tooling for a reproducible, IDE-integrated developer experience
+* Managing secrets in a gitignored `.env` file, separate from application code
+* Using Dev Container tooling for a reproducible, IDE-integrated developer experience
 
-## Key Components and Services
+## Components and services
 
-| Component | Service Name | Purpose | External Port |
+| Component | Service name | Purpose | External port |
 | :--- | :--- | :--- | :--- |
 | **Spark** | `dev_env` | Spark and Python in one container; primary VS Code target | 4040 |
 | **dbt** | `dev_env` | Data build tool, with the PostgreSQL connector pre-installed | N/A |
@@ -30,22 +37,22 @@ Reproducibility matters as much as the pipeline logic itself. This setup lets yo
 | **Airflow Scheduler** | `airflow-scheduler` | Manages DAG scheduling and task execution | N/A |
 | **Airflow DB** | `airflow_db` | PostgreSQL database for Airflow metadata | 5434 |
 
-## Quick Start
-
-### 1. Prerequisites
+## Requirements
 
 * Docker Desktop, installed and running
 * VS Code with the Dev Containers extension
 * A GCP service account key (JSON) for BigQuery access, used by both `dev_env` and Airflow
 
-### 2. Configuration
+## Quick start
+
+### 1. Configure
 
 Before launching, update two files with your own credentials and paths:
 
-* **`.devcontainer/.env`** — set `POSTGRES_CREDENTIALS` and the dbt settings
-* **`.gitignore`** — uncomment the relevant lines so `.env` is never committed
+* **`.devcontainer/.env`**: set `POSTGRES_CREDENTIALS` and the dbt settings
+* **`.gitignore`**: uncomment the relevant lines so `.env` is never committed
 
-### 3. Launch (first time)
+### 2. Launch (first time)
 
 ```bash
 # One-time: set up Airflow's metadata DB and admin user
@@ -58,21 +65,22 @@ docker compose -f .devcontainer/docker-compose.yml up -d
 dbt deps
 ```
 
-### 4. Configure the BigQuery connection in Airflow
+### 3. Add the BigQuery connection in Airflow
 
-Airflow auto-creates a `postgres_source` connection from environment variables, but the BigQuery connection must be added manually after the webserver starts:
+Airflow creates a `postgres_source` connection from environment variables on
+its own. You add the BigQuery connection by hand, after the webserver starts:
 
-1. Admin → Connections → new connection, ID `bigquery_default`
-2. Connection type: Google Cloud
-3. Point the service account key file path to its location inside the Airflow container
-4. Set your GCP Project ID
+1. Open Admin → Connections and add a new connection with the ID `bigquery_default`.
+2. Set the connection type to Google Cloud.
+3. Point the service account key file path to its location inside the Airflow container.
+4. Set your GCP Project ID.
 
-### Running dbt
+## Running dbt
 
 * **In development:** connect VS Code to the `dev_env` container and run `dbt debug` / `dbt run --target bigquery` in the integrated terminal
 * **Orchestrated:** use the `airflow-dbt-python` provider in DAGs under `./dags`
 
-## Directory Structure
+## Directory structure
 
 ```
 .
