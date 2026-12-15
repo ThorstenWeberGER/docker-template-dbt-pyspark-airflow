@@ -1,3 +1,5 @@
+![Dockerized data stack: Spark, dbt, PostgreSQL and Airflow on your laptop, in one Compose file. The diagram shows the five services, dev_env on port 4040, postgres_db on 5433, airflow-webserver on 8080, airflow_db on 5434 and airflow-scheduler with no port, above the Quick Start commands](docs/hero-banner.png)
+
 # Dockerized data analytics and engineering stack
 
 A complete, fully containerized environment for building and orchestrating data

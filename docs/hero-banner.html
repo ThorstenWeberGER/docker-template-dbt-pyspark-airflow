@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>docker-template-dbt-pyspark-airflow hero banner</title>
+<!--
+  Source for docs/hero-banner.png. Regenerate with:
+      python docs/render_banner.py
+  (renders this file at 1200x420 CSS px, 2x scale -> 2400x840 PNG)
+
+  Message: Spark, dbt, PostgreSQL and Airflow as five Docker Compose
+  services you start on a laptop. The diagram is the real service list from
+  readme.md ("Key Components and Services"): service names, what each one
+  does and its external port. The commands are the readme's Quick Start.
+
+  Colours: blue = Docker, the accent (services, ports). Teal = the second
+  glow. Small square tiles as texture, like the containers in Docker's logo.
+-->
+<style>
+  :root {
+    --ink:        #e6e9ef;
+    --ink-soft:   #a3acbb;
+    --line:       #232d3f;
+    --blue:       #2496ed;
+    --blue-soft:  #8cc8ff;
+    --white:      #f5f8fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 420px; }
+  body {
+    font-family: "Inter", "Segoe UI", sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(660px 420px at 76% 34%, rgba(36,150,237,.20) 0%, rgba(36,150,237,0) 66%),
+      radial-gradient(500px 320px at 100% 100%, rgba(45,212,191,.10) 0%, rgba(45,212,191,0) 70%),
+      radial-gradient(520px 360px at 4% 8%, rgba(140,200,255,.06) 0%, rgba(140,200,255,0) 70%),
+      linear-gradient(135deg, #070a10 0%, #0a0e16 55%, #0b1220 100%);
+  }
+  .banner {
+    width: 1200px; height: 420px; position: relative; overflow: hidden;
+    display: grid; grid-template-columns: 1fr 592px; align-items: center;
+    gap: 28px; padding: 0 60px;
+  }
+  /* faint container tiles */
+  .banner::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect x='5' y='5' width='18' height='18' rx='2' fill='none' stroke='%23e6e9ef' stroke-opacity='.04'/%3E%3C/svg%3E");
+    mask-image: linear-gradient(100deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,0) 46%);
+    -webkit-mask-image: linear-gradient(100deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,0) 46%);
+  }
+  .copy { position: relative; z-index: 2; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--blue-soft);
+    background: rgba(36,150,237,.12);
+    border: 1px solid rgba(36,150,237,.42);
+    border-radius: 999px; padding: 7px 15px 7px 11px; margin-bottom: 18px;
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 9px var(--blue); }
+  h1 {
+    font-size: 60px; line-height: 1.02; font-weight: 800; letter-spacing: -1.8px;
+    color: var(--white);
+  }
+  h1 span { color: var(--blue); }
+  .tagline { margin-top: 14px; font-size: 23px; line-height: 1.28; font-weight: 500; color: var(--ink); letter-spacing: -.3px; max-width: 450px; }
+  .tagline em { font-style: normal; color: var(--blue-soft); }
+  .sub { margin-top: 12px; font-size: 16px; line-height: 1.5; color: var(--ink-soft); max-width: 450px; }
+  .sub code {
+    font-family: "JetBrains Mono", Consolas, monospace; font-size: 14px; color: var(--blue-soft);
+    background: rgba(36,150,237,.16); padding: 1px 5px; border-radius: 4px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+  .chip {
+    font-variant-ligatures: none;
+    font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; color: var(--ink);
+    border: 1px solid var(--line); background: rgba(16,21,32,.88);
+    border-radius: 6px; padding: 5px 9px;
+  }
+  .chip b { color: var(--blue-soft); font-weight: 600; }
+
+  .art { position: relative; z-index: 1; height: 372px; }
+  .art svg { width: 100%; height: 100%; overflow: visible; }
+  .mono { font-family: "JetBrains Mono", Consolas, monospace; font-variant-ligatures: none; }
+  .sans { font-family: "Inter", "Segoe UI", sans-serif; }
+</style>
+</head>
+<body>
+<div class="banner">
+
+  <div class="copy">
+    <div class="eyebrow"><span class="dot"></span>Docker Compose · Dev Container</div>
+    <h1>Dockerized<br><span>data stack</span></h1>
+    <p class="tagline"><em>Spark, dbt, PostgreSQL and Airflow</em> on your laptop, in one Compose file.</p>
+    <p class="sub">VS Code opens the Spark and dbt container as a Dev Container. Airflow runs dbt in DAGs. Secrets stay in a gitignored <code>.env</code> file.</p>
+    <div class="chips">
+      <span class="chip"><b>5</b> services</span>
+      <span class="chip"><b>2</b> dbt targets</span>
+      <span class="chip"><b>1</b> Compose file</span>
+    </div>
+  </div>
+
+  <div class="art">
+    <svg viewBox="0 0 592 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="soft" x="-25%" y="-25%" width="150%" height="160%">
+          <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.5"/>
+        </filter>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#5fb0f2"/>
+        </marker>
+      </defs>
+
+      <!-- ================= CARD: the five services ================= -->
+      <g filter="url(#soft)">
+        <rect x="10" y="6" width="572" height="252" rx="16" fill="#0e1521" stroke="#232d3f"/>
+      </g>
+      <text x="34" y="31" class="sans" font-size="12" font-weight="700" letter-spacing="1.3" fill="#5fb0f2">5 SERVICES</text>
+      <text x="558" y="31" text-anchor="end" class="mono" font-size="11" fill="#a3acbb">.devcontainer/docker-compose.yml</text>
+      <line x1="34" y1="43" x2="558" y2="43" stroke="#1c2536" stroke-width="1.5"/>
+
+      <!-- group labels -->
+      <g class="sans" font-size="10" font-weight="700" letter-spacing="1" fill="#7f8ba0">
+        <text x="34" y="63">DEVELOPMENT</text>
+        <text x="314" y="63">ORCHESTRATION</text>
+      </g>
+
+      <!-- dev_env -->
+      <rect x="26" y="72" width="262" height="76" rx="9" fill="#0f2238" stroke="#2496ed" stroke-width="1.4"/>
+      <text x="40" y="95" class="mono" font-size="13" font-weight="700" fill="#e6f2ff">dev_env</text>
+      <text x="40" y="115" class="sans" font-size="11.5" fill="#cfe3f7">Spark, Python and dbt</text>
+      <text x="40" y="134" class="sans" font-size="10.5" fill="#8b98ad">VS Code Dev Container target</text>
+      <rect x="222" y="82" width="56" height="20" rx="10" fill="#123456" stroke="#2f7fc4"/>
+      <text x="250" y="96" text-anchor="middle" class="mono" font-size="11" fill="#8cc8ff">:4040</text>
+
+      <!-- dev_env -> postgres_db -->
+      <line x1="120" y1="149" x2="120" y2="180" stroke="#5fb0f2" stroke-width="1.4" marker-end="url(#arr)"/>
+      <text x="130" y="169" class="mono" font-size="10.5" fill="#8cc8ff">dbt run</text>
+
+      <!-- postgres_db -->
+      <rect x="26" y="183" width="262" height="60" rx="9" fill="#111a29" stroke="#2c4566"/>
+      <text x="40" y="206" class="mono" font-size="13" font-weight="700" fill="#e6f2ff">postgres_db</text>
+      <text x="40" y="226" class="sans" font-size="11.5" fill="#cfe3f7">PostgreSQL, source and staging data</text>
+      <rect x="222" y="193" width="56" height="20" rx="10" fill="#123456" stroke="#2f7fc4"/>
+      <text x="250" y="207" text-anchor="middle" class="mono" font-size="11" fill="#8cc8ff">:5433</text>
+
+      <!-- airflow-webserver -->
+      <rect x="306" y="72" width="260" height="46" rx="9" fill="#111a29" stroke="#2c4566"/>
+      <text x="320" y="92" class="mono" font-size="12.5" font-weight="700" fill="#e6f2ff">airflow-webserver</text>
+      <text x="320" y="109" class="sans" font-size="11" fill="#cfe3f7">Airflow UI for the DAGs</text>
+      <rect x="500" y="82" width="56" height="20" rx="10" fill="#123456" stroke="#2f7fc4"/>
+      <text x="528" y="96" text-anchor="middle" class="mono" font-size="11" fill="#8cc8ff">:8080</text>
+
+      <!-- airflow-scheduler -->
+      <rect x="306" y="127" width="260" height="46" rx="9" fill="#111a29" stroke="#2c4566"/>
+      <text x="320" y="147" class="mono" font-size="12.5" font-weight="700" fill="#e6f2ff">airflow-scheduler</text>
+      <text x="320" y="164" class="sans" font-size="11" fill="#cfe3f7">schedules DAGs, runs tasks</text>
+      <text x="556" y="152" text-anchor="end" class="sans" font-size="10.5" fill="#7f8ba0">no port</text>
+
+      <!-- airflow_db -->
+      <rect x="306" y="183" width="260" height="60" rx="9" fill="#111a29" stroke="#2c4566"/>
+      <text x="320" y="206" class="mono" font-size="13" font-weight="700" fill="#e6f2ff">airflow_db</text>
+      <text x="320" y="226" class="sans" font-size="11.5" fill="#cfe3f7">PostgreSQL, Airflow metadata</text>
+      <rect x="500" y="193" width="56" height="20" rx="10" fill="#123456" stroke="#2f7fc4"/>
+      <text x="528" y="207" text-anchor="middle" class="mono" font-size="11" fill="#8cc8ff">:5434</text>
+
+      <!-- ================= CARD: quick start ================= -->
+      <g filter="url(#soft)">
+        <rect x="10" y="270" width="572" height="96" rx="16" fill="#0e1521" stroke="#232d3f"/>
+      </g>
+      <g font-size="12">
+        <text x="34" y="297" class="mono" fill="#8cc8ff" font-weight="700">docker compose up airflow-init</text>
+        <text x="320" y="297" class="sans" fill="#d3dcea">once: Airflow DB and admin user</text>
+        <text x="34" y="323" class="mono" fill="#8cc8ff" font-weight="700">docker compose up -d</text>
+        <text x="320" y="323" class="sans" fill="#d3dcea">start the full stack</text>
+        <text x="34" y="349" class="mono" fill="#8cc8ff" font-weight="700">dbt run --target bigquery</text>
+        <text x="320" y="349" class="sans" fill="#d3dcea">in dev_env, from VS Code</text>
+      </g>
+      <g stroke="#1c2536" stroke-width="1.2">
+        <line x1="34" y1="307" x2="558" y2="307"/>
+        <line x1="34" y1="333" x2="558" y2="333"/>
+      </g>
+    </svg>
+  </div>
+
+</div>
+</body>
+</html>
